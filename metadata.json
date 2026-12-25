@@ -1,0 +1,6 @@
+{
+  "name": "DocVault",
+  "description": "Universal offline document reader for PDF, Word, PowerPoint, Excel, Text, EPUB, and ZIP files with full password-protected document unlocking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
