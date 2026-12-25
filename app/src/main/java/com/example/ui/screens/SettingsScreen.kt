@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -20,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
@@ -43,7 +45,6 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.repository.ReaderPreferences
 import com.example.ui.components.LiquidGlassSurface
-import com.example.ui.components.OfflineGlassBadge
 import com.example.ui.icons.IosIcons
 import com.example.ui.theme.AppThemeMode
 import com.example.ui.theme.LocalIsDarkTheme
@@ -52,6 +53,7 @@ import kotlin.math.roundToInt
 @Composable
 fun SettingsScreen(
     preferences: ReaderPreferences,
+    onBack: () -> Unit,
     onThemeModeChange: (AppThemeMode) -> Unit,
     onFontSizeChange: (Float) -> Unit,
     onPdfInvertChange: (Boolean) -> Unit,
@@ -61,6 +63,8 @@ fun SettingsScreen(
     onClearHistory: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    BackHandler(onBack = onBack)
+
     val dark = LocalIsDarkTheme.current
     var confirmClearHistory by remember { mutableStateOf(false) }
 
@@ -69,27 +73,28 @@ fun SettingsScreen(
             .fillMaxSize()
             .widthIn(max = 720.dp),
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .padding(top = 18.dp, bottom = 10.dp),
+                .padding(horizontal = 8.dp)
+                .padding(top = 12.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            IconButton(
+                onClick = onBack,
+                modifier = Modifier.testTag("settings_back_button"),
             ) {
-                Text(
-                    text = stringResource(R.string.settings_title),
-                    style = MaterialTheme.typography.displaySmall,
-                    color = MaterialTheme.colorScheme.onBackground,
+                Icon(
+                    imageVector = IosIcons.ChevronLeft,
+                    contentDescription = stringResource(R.string.action_back),
+                    tint = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.size(20.dp),
                 )
-                OfflineGlassBadge()
             }
             Text(
-                text = "Glass appearance, reading comfort & zero-network privacy",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = stringResource(R.string.settings_title),
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.onBackground,
             )
         }
 
@@ -203,7 +208,7 @@ fun SettingsScreen(
                     GlassActionRow(
                         icon = IosIcons.Sparkles,
                         title = stringResource(R.string.settings_clear_cache),
-                        subtitle = "Wipes any temporary decrypted files from cache",
+                        subtitle = "Remove temporary files from cache",
                         onClick = onClearCache,
                         testTag = "clear_cache_button",
                     )
@@ -211,7 +216,7 @@ fun SettingsScreen(
                     GlassActionRow(
                         icon = IosIcons.Trash,
                         title = stringResource(R.string.settings_clear_history),
-                        subtitle = "Removes all entries from your recent documents list",
+                        subtitle = "Clear your opened documents list",
                         onClick = { confirmClearHistory = true },
                         isDestructive = true,
                         testTag = "clear_history_button",
@@ -219,40 +224,7 @@ fun SettingsScreen(
                 }
             }
 
-            item {
-                LiquidGlassSurface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(22.dp),
-                    elevation = 3.dp,
-                ) {
-                    Row(
-                        modifier = Modifier.padding(16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.Top,
-                    ) {
-                        Icon(
-                            imageVector = IosIcons.ShieldCheck,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.tertiary,
-                            modifier = Modifier.size(22.dp),
-                        )
-                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(
-                                text = "100% Offline · Zero Internet Permission",
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            Text(
-                                text = stringResource(R.string.settings_privacy_note),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
-            }
-
-            item { Spacer(Modifier.height(112.dp)) }
+            item { Spacer(Modifier.height(36.dp)) }
         }
     }
 

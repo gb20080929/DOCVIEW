@@ -6,7 +6,6 @@ import android.os.ParcelFileDescriptor
 import android.util.LruCache
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,8 +48,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -74,9 +71,6 @@ fun PdfViewer(
     val listState = rememberLazyListState(
         initialFirstVisibleItemIndex = initialPage.coerceIn(0, (doc.pageCount - 1).coerceAtLeast(0))
     )
-
-    var scale by remember { mutableFloatStateOf(1f) }
-    var offsetX by remember { mutableFloatStateOf(0f) }
 
     val renderMutex = remember(doc.tempPdfFile) { Mutex() }
     val pfd = remember(doc.tempPdfFile) {
@@ -142,39 +136,37 @@ fun PdfViewer(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.Transparent)
-            .pointerInput(Unit) {
-                detectTransformGestures { _, pan, zoom, _ ->
-                    val next = (scale * zoom).coerceIn(1f, 3.5f)
-                    scale = next
-                    offsetX = if (next > 1.02f) {
-                        (offsetX + pan.x).coerceIn(-600f * (next - 1f), 600f * (next - 1f))
-                    } else 0f
-                }
-            },
+            .background(Color.Transparent),
     ) {
-        LazyColumn(
-            state = listState,
-            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier
-                .fillMaxSize()
-                .graphicsLayer {
-                    scaleX = scale
-                    scaleY = scale
-                    translationX = offsetX
-                },
+        ZoomableDocumentContainer(
+            modifier = Modifier.fillMaxSize(),
+            minScale = 1f,
+            maxScale = 4f,
+            controlsAlignment = Alignment.BottomEnd,
+            controlsBottomPadding = 74,
         ) {
-            items(doc.pageCount) { pageIndex ->
-                val isSearchMatch = pageIndex in searchMatches
-                PdfPageCard(
-                    pageIndex = pageIndex,
-                    renderer = renderer,
-                    mutex = renderMutex,
-                    cache = bitmapCache,
-                    colorFilter = if (nightInvert) invertFilter else null,
-                    highlightMatch = isSearchMatch,
-                )
+            LazyColumn(
+                state = listState,
+                contentPadding = PaddingValues(
+                    start = 10.dp,
+                    end = 10.dp,
+                    top = 14.dp,
+                    bottom = 86.dp,
+                ),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                items(doc.pageCount) { pageIndex ->
+                    val isSearchMatch = pageIndex in searchMatches
+                    PdfPageCard(
+                        pageIndex = pageIndex,
+                        renderer = renderer,
+                        mutex = renderMutex,
+                        cache = bitmapCache,
+                        colorFilter = if (nightInvert) invertFilter else null,
+                        highlightMatch = isSearchMatch,
+                    )
+                }
             }
         }
 
@@ -198,13 +190,6 @@ fun PdfViewer(
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.testTag("pdf_page_indicator"),
                 )
-                if (scale > 1.05f) {
-                    Text(
-                        text = "· ${(scale * 100).toInt()}%",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
                 if (searchQuery.isNotBlank()) {
                     Text(
                         text = if (searchMatches.isEmpty()) "· 0 matches"

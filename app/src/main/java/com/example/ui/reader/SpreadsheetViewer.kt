@@ -114,117 +114,125 @@ fun SpreadsheetViewer(
             }
         }
 
-        // Grid
-        val colWidth = 124.dp
-        val rowNumWidth = 44.dp
-        val colCount = sheet.maxColumns.coerceAtLeast(1)
-
-        // Sticky Column Headers (A, B, C...)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-                .horizontalScroll(hScroll),
-        ) {
-            Box(
-                modifier = Modifier
-                    .width(rowNumWidth)
-                    .height(34.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text("#", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            for (c in 0 until colCount) {
-                VerticalDivider(modifier = Modifier.height(34.dp), color = MaterialTheme.colorScheme.outline)
-                Box(
-                    modifier = Modifier
-                        .width(colWidth)
-                        .height(34.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = excelColumnLabel(c),
-                        fontFamily = JetBrainsMono,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 11.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-
-        // Rows
-        val visibleRows = remember(sheet.rows, searchQuery) {
-            if (searchQuery.isBlank()) sheet.rows.mapIndexed { i, r -> i to r }
-            else sheet.rows.mapIndexedNotNull { i, r ->
-                if (r.any { it.contains(searchQuery, ignoreCase = true) }) i to r else null
-            }
-        }
-
-        LazyColumn(
+        // Zoomable Grid
+        ZoomableDocumentContainer(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth(),
         ) {
-            itemsIndexed(visibleRows) { visualIdx, (origRowIdx, row) ->
-                val isFirstHeader = origRowIdx == 0 && searchQuery.isBlank()
+            Column(modifier = Modifier.fillMaxSize()) {
+                val colWidth = 124.dp
+                val rowNumWidth = 44.dp
+                val colCount = sheet.maxColumns.coerceAtLeast(1)
+
+                // Sticky Column Headers (A, B, C...)
                 Row(
                     modifier = Modifier
-                        .horizontalScroll(hScroll)
-                        .background(
-                            when {
-                                isFirstHeader -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
-                                visualIdx % 2 == 1 -> MaterialTheme.colorScheme.surfaceContainerLow
-                                else -> MaterialTheme.colorScheme.surface
-                            }
-                        ),
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                        .horizontalScroll(hScroll),
                 ) {
                     Box(
                         modifier = Modifier
                             .width(rowNumWidth)
-                            .height(38.dp)
-                            .background(MaterialTheme.colorScheme.surfaceContainer),
+                            .height(34.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(
-                            text = "${origRowIdx + 1}",
-                            fontFamily = JetBrainsMono,
-                            fontSize = 10.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        Text("#", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     for (c in 0 until colCount) {
-                        val value = row.getOrElse(c) { "" }
-                        val isMatch = searchQuery.isNotBlank() && value.contains(searchQuery, ignoreCase = true)
-                        VerticalDivider(modifier = Modifier.height(38.dp), color = MaterialTheme.colorScheme.outline)
+                        VerticalDivider(modifier = Modifier.height(34.dp), color = MaterialTheme.colorScheme.outline)
                         Box(
                             modifier = Modifier
                                 .width(colWidth)
-                                .height(38.dp)
-                                .background(
-                                    if (isMatch) MaterialTheme.colorScheme.secondaryContainer
-                                    else androidx.compose.ui.graphics.Color.Transparent
-                                )
-                                .clickable {
-                                    selectedCellLabel = "${excelColumnLabel(c)}${origRowIdx + 1}" to value.ifBlank { "(empty)" }
-                                }
-                                .padding(horizontal = 8.dp),
-                            contentAlignment = Alignment.CenterStart,
+                                .height(34.dp),
+                            contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                text = value,
-                                fontSize = 12.sp,
-                                fontWeight = if (isFirstHeader || isMatch) FontWeight.SemiBold else FontWeight.Normal,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                textAlign = TextAlign.Start,
+                                text = excelColumnLabel(c),
+                                fontFamily = JetBrainsMono,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 11.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+
+                // Rows
+                val visibleRows = remember(sheet.rows, searchQuery) {
+                    if (searchQuery.isBlank()) sheet.rows.mapIndexed { i, r -> i to r }
+                    else sheet.rows.mapIndexedNotNull { i, r ->
+                        if (r.any { it.contains(searchQuery, ignoreCase = true) }) i to r else null
+                    }
+                }
+
+                LazyColumn(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                ) {
+                    itemsIndexed(visibleRows) { visualIdx, (origRowIdx, row) ->
+                        val isFirstHeader = origRowIdx == 0 && searchQuery.isBlank()
+                        Row(
+                            modifier = Modifier
+                                .horizontalScroll(hScroll)
+                                .background(
+                                    when {
+                                        isFirstHeader -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
+                                        visualIdx % 2 == 1 -> MaterialTheme.colorScheme.surfaceContainerLow
+                                        else -> MaterialTheme.colorScheme.surface
+                                    }
+                                ),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .width(rowNumWidth)
+                                    .height(38.dp)
+                                    .background(MaterialTheme.colorScheme.surfaceContainer),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = "${origRowIdx + 1}",
+                                    fontFamily = JetBrainsMono,
+                                    fontSize = 10.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            for (c in 0 until colCount) {
+                                val value = row.getOrElse(c) { "" }
+                                val isMatch = searchQuery.isNotBlank() && value.contains(searchQuery, ignoreCase = true)
+                                VerticalDivider(modifier = Modifier.height(38.dp), color = MaterialTheme.colorScheme.outline)
+                                Box(
+                                    modifier = Modifier
+                                        .width(colWidth)
+                                        .height(38.dp)
+                                        .background(
+                                            if (isMatch) MaterialTheme.colorScheme.secondaryContainer
+                                            else androidx.compose.ui.graphics.Color.Transparent
+                                        )
+                                        .clickable {
+                                            selectedCellLabel = "${excelColumnLabel(c)}${origRowIdx + 1}" to value.ifBlank { "(empty)" }
+                                        }
+                                        .padding(horizontal = 8.dp),
+                                    contentAlignment = Alignment.CenterStart,
+                                ) {
+                                    Text(
+                                        text = value,
+                                        fontSize = 12.sp,
+                                        fontWeight = if (isFirstHeader || isMatch) FontWeight.SemiBold else FontWeight.Normal,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        textAlign = TextAlign.Start,
+                                    )
+                                }
+                            }
+                        }
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                    }
+                }
             }
         }
     }

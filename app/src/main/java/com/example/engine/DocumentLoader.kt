@@ -251,7 +251,7 @@ class DocumentLoader(
                 if (DocxParser.isLegacyDocEncrypted(ole)) {
                     DocumentOpenResult.Error(
                         meta.copy(wasEncrypted = true),
-                        "Legacy binary .doc encryption (Word 97–2003 RC4) is not supported. Save as .docx with password to unlock.",
+                        "Legacy binary .doc encryption (Word 97–2003 RC4) is not supported. Save as .docx instead.",
                     )
                 } else {
                     val blocks = DocxParser.parseLegacyDoc(ole)

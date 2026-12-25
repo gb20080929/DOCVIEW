@@ -220,6 +220,14 @@ object IosIcons {
         }
     }
 
+    val Minus: ImageVector by lazy {
+        sfIcon("ios_minus", 2.0f) { w ->
+            sfStroke(w) {
+                moveTo(5f, 12f); lineTo(19f, 12f)
+            }
+        }
+    }
+
     val ChevronLeft: ImageVector by lazy {
         sfIcon("ios_chevron_left", 2.1f) { w ->
             sfStroke(w) {

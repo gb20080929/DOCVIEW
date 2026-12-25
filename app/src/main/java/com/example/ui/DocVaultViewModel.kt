@@ -36,7 +36,6 @@ enum class LibraryFilter(val label: String) {
     SHEETS("Sheets"),
     TEXT("Text"),
     ARCHIVE("ZIP"),
-    LOCKED("Locked"),
     STARRED("Starred"),
 }
 
@@ -120,7 +119,6 @@ class DocVaultViewModel(application: Application) : AndroidViewModel(application
                     DocumentCategory.CODE, DocumentCategory.HTML, DocumentCategory.EPUB,
                 )
                 LibraryFilter.ARCHIVE -> cat == DocumentCategory.ARCHIVE
-                LibraryFilter.LOCKED -> doc.isEncrypted
                 LibraryFilter.STARRED -> doc.isStarred
             }
             matchesQuery && matchesFilter
@@ -133,10 +131,6 @@ class DocVaultViewModel(application: Application) : AndroidViewModel(application
 
     val totalRecentCount: StateFlow<Int> = combine(recentRepo.recentDocuments) { arr ->
         arr[0].size
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
-
-    val lockedCount: StateFlow<Int> = combine(recentRepo.recentDocuments) { arr ->
-        arr[0].count { it.isEncrypted }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
     fun setSearchQuery(query: String) {
@@ -190,7 +184,7 @@ class DocVaultViewModel(application: Application) : AndroidViewModel(application
                 cleanupCurrentDocumentFile(keepArchiveStack = false)
                 _readerState.value = ReaderScreenState(
                     isLoading = true,
-                    loadingLabel = if (password != null) "Decrypting document…" else "Opening document…",
+                    loadingLabel = "Opening document…",
                 )
             }
 

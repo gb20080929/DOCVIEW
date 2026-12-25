@@ -99,25 +99,31 @@ fun PresentationViewer(
             .fillMaxSize()
             .background(Color.Transparent),
     ) {
-        // Main swipeable slide stage
-        Box(
+        // Main swipeable & zoomable slide stage
+        ZoomableDocumentContainer(
             modifier = Modifier
                 .weight(1f)
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            contentAlignment = Alignment.Center,
+                .fillMaxWidth(),
+            controlsBottomPadding = 12,
         ) {
-            HorizontalPager(
-                state = pagerState,
-                pageSpacing = 14.dp,
-                modifier = Modifier.fillMaxSize(),
-            ) { idx ->
-                val slide = doc.slides[idx]
-                SlideCard(
-                    slide = slide,
-                    aspectRatio = doc.aspectRatio,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                HorizontalPager(
+                    state = pagerState,
+                    pageSpacing = 14.dp,
+                    modifier = Modifier.fillMaxSize(),
+                ) { idx ->
+                    val slide = doc.slides[idx]
+                    SlideCard(
+                        slide = slide,
+                        aspectRatio = doc.aspectRatio,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
         }
 

@@ -83,24 +83,6 @@ fun FormatIconTile(
                 modifier = Modifier.size(size * 0.50f),
             )
         }
-        if (isEncrypted) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .size(18.dp)
-                    .clip(CircleShape)
-                    .background(if (dark) VaultGoldDark else VaultGold)
-                    .border(1.5.dp, Color.White.copy(alpha = 0.9f), CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = IosIcons.LockFill,
-                    contentDescription = "Password protected",
-                    tint = Color.White,
-                    modifier = Modifier.size(10.dp),
-                )
-            }
-        }
     }
 }
 
@@ -129,37 +111,6 @@ fun ExtensionPill(
             fontWeight = FontWeight.Bold,
             style = MaterialTheme.typography.labelSmall,
             color = category.badgeColor,
-        )
-    }
-}
-
-@Composable
-fun LockedBadge(
-    label: String = "Locked",
-    modifier: Modifier = Modifier,
-) {
-    val dark = LocalIsDarkTheme.current
-    val accent = if (dark) VaultGoldDark else VaultGold
-    Row(
-        modifier = modifier
-            .clip(CircleShape)
-            .background(accent.copy(alpha = if (dark) 0.22f else 0.14f))
-            .border(0.75.dp, accent.copy(alpha = 0.35f), CircleShape)
-            .padding(horizontal = 7.dp, vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(3.dp),
-    ) {
-        Icon(
-            imageVector = IosIcons.LockFill,
-            contentDescription = null,
-            tint = accent,
-            modifier = Modifier.size(10.dp),
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Bold,
-            color = accent,
         )
     }
 }

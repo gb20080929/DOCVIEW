@@ -137,19 +137,6 @@ fun ReaderHostScreen(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             ExtensionPill(extension = doc.meta.extension, category = doc.meta.category)
-                            if (doc.meta.wasEncrypted) {
-                                Icon(
-                                    imageVector = IosIcons.LockOpen,
-                                    contentDescription = "Unlocked document",
-                                    tint = MaterialTheme.colorScheme.secondary,
-                                    modifier = Modifier.size(11.dp),
-                                )
-                                Text(
-                                    text = "Unlocked",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.secondary,
-                                )
-                            }
                             if (doc.meta.sizeBytes > 0L) {
                                 Text(
                                     text = formatBytes(doc.meta.sizeBytes),
@@ -388,7 +375,7 @@ fun ReaderHostScreen(
                             )
                             Spacer(Modifier.height(16.dp))
                             TextButton(onClick = onBack) {
-                                Text("Back to Library")
+                                Text(stringResource(R.string.action_back))
                             }
                         }
                     }
@@ -477,8 +464,6 @@ fun ReaderHostScreen(
                     InfoRow("Name", doc.meta.displayName)
                     InfoRow("Type", "${doc.meta.category.label} (.${doc.meta.extension.ifBlank { "—" }})")
                     InfoRow("Size", formatBytes(doc.meta.sizeBytes))
-                    InfoRow("Encryption", if (doc.meta.wasEncrypted) "Password Protected (Unlocked)" else "None")
-                    InfoRow("Privacy", "100% Offline")
                     when (doc) {
                         is OpenedDocument.PdfDoc -> InfoRow("Pages", "${doc.pageCount}")
                         is OpenedDocument.PresentationDoc -> InfoRow("Slides", "${doc.slides.size}")

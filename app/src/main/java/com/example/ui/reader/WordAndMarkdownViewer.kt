@@ -69,56 +69,58 @@ fun RichDocumentViewer(
         else blocks.filter { blockMatchesQuery(it, searchQuery) }
     }
 
-    SelectionContainer(modifier = modifier.fillMaxSize()) {
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.86f)),
-            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 18.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            if (blocks.isEmpty()) {
-                item {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(40.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
+    ZoomableDocumentContainer(modifier = modifier.fillMaxSize()) {
+        SelectionContainer(modifier = Modifier.fillMaxSize()) {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.86f)),
+                contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 84.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                if (blocks.isEmpty()) {
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(40.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = "This document contains no extractable text or images.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                    }
+                } else if (filteredBlocks.isEmpty()) {
+                    item {
                         Text(
-                            text = "This document contains no extractable text or images.",
+                            text = "No matches found for \"$searchQuery\"",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(32.dp),
                         )
                     }
-                }
-            } else if (filteredBlocks.isEmpty()) {
-                item {
-                    Text(
-                        text = "No matches found for \"$searchQuery\"",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(32.dp),
-                    )
-                }
-            } else {
-                itemsIndexed(filteredBlocks) { _, block ->
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .widthIn(max = 760.dp)
-                            .padding(vertical = 4.dp),
-                    ) {
-                        RenderDocBlock(
-                            block = block,
-                            fontSizeSp = fontSizeSp,
-                            searchQuery = searchQuery,
-                            useSerif = isMarkdownOrBook,
-                        )
+                } else {
+                    itemsIndexed(filteredBlocks) { _, block ->
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .widthIn(max = 760.dp)
+                                .padding(vertical = 4.dp),
+                        ) {
+                            RenderDocBlock(
+                                block = block,
+                                fontSizeSp = fontSizeSp,
+                                searchQuery = searchQuery,
+                                useSerif = isMarkdownOrBook,
+                            )
+                        }
                     }
+                    item { Spacer(Modifier.height(64.dp)) }
                 }
-                item { Spacer(Modifier.height(64.dp)) }
             }
         }
     }
